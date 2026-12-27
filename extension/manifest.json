@@ -1,0 +1,54 @@
+{
+  "manifest_version": 3,
+  "name": "X 网页视频下载器 · Framekeep",
+  "short_name": "X 网页视频下载器",
+  "version": "1.6.0",
+  "minimum_chrome_version": "111",
+  "description": "为 X（Twitter）网页版添加 MP4 下载与画质选择，保存你拥有或已获授权、且平台允许下载的视频。本机记录可搜索、备份，移动文件后仍保留下载标记。",
+  "permissions": [
+    "downloads",
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://cdn.syndication.twimg.com/*",
+    "https://x.com/*",
+    "https://www.x.com/*",
+    "https://pro.x.com/*",
+    "https://twitter.com/*",
+    "https://www.twitter.com/*"
+  ],
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    },
+    "default_title": "X 网页视频下载器 · Framekeep",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "popup.html"
+      ],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "use_dynamic_url": true
+    }
+  ],
+  "homepage_url": "https://github.com/YUEYANNE/Framekeep"
+}

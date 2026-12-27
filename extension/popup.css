@@ -1,0 +1,251 @@
+/* Both surfaces use the same controls and transparency setting. */
+:root {
+  color-scheme:light;
+  --paper:#eff1f4; --ink:#101722; --muted:#263346; --field-ink:#2c3b50; --accent:#003c7a;
+  --tint:250 251 254; --surface:255 255 255;
+  --line:rgb(37 70 108/.13); --rim:rgb(255 255 255/.86);
+  --edge:rgb(28 76 129/.085); --glint:rgb(255 255 255/.94); --shadow:rgb(36 73 116/.08);
+  --track:rgb(39 79 118/.08); --handle:#fff; --hover:rgb(2 108 218/.075);
+  --arrow:#586d86; --alert:#b32a24; --toast:#f4f9ff;
+  --transmission:.6;
+  --veil:rgb(var(--tint) / calc(1 - var(--transmission)));
+  --guard:rgb(var(--surface) / calc(.15 + var(--transmission) * .48));
+  --tile:rgb(var(--surface) / calc(.18 + var(--transmission) * .52));
+  --wash:rgb(var(--surface) / calc(.20 + var(--transmission) * .50));
+  --field:var(--wash);
+  --ease:cubic-bezier(.22,.76,.19,1);
+}
+:root[data-mode="dark"] {
+  color-scheme:dark;
+  --paper:#121417; --ink:#f5f8fd; --muted:#e4ecf6; --field-ink:#dae4f3; --accent:#afe2ff;
+  --tint:15 18 24; --surface:12 16 23;
+  --line:rgb(217 232 255/.17); --rim:rgb(223 239 255/.20);
+  --edge:rgb(0 0 0/.2); --glint:rgb(228 242 255/.10); --shadow:rgb(0 0 0/.14);
+  --track:rgb(0 6 16/.4); --handle:#40536b; --hover:rgb(110 189 255/.11);
+  --arrow:#a5b9ce; --alert:#ff978d; --toast:#1e3047;
+}
+* {box-sizing:border-box}
+[hidden], #rows:empty {display:none!important}
+html {background:var(--paper)}
+body {
+  width:400px; min-height:590px; max-height:600px; margin:0;
+  display:flex; flex-direction:column;
+  isolation:isolate; overflow:auto; color:var(--ink); font:14px/1.45 -apple-system,BlinkMacSystemFont,
+    "Segoe UI Variable Text","Segoe UI","PingFang SC","Noto Sans SC","Microsoft YaHei UI",sans-serif;
+  font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased;
+}
+/* Match panel.js explicitly. With "normal", X's meta tag can select dark
+   for the iframe and light for this document, forcing an opaque canvas.
+   Apply the user's separate UI choice to the controls below this root. */
+:root[data-embedded] {color-scheme:light dark; background:transparent; scrollbar-width:thin}
+/* Tint only the glass. Protect the exposed header and footer text when a
+   bright video scrolls behind them, leaving the middle more transparent. */
+html[data-embedded] body {color-scheme:light; width:100%; max-height:none; overflow:visible}
+body {
+  padding:0 16px 14px;
+  background:linear-gradient(var(--guard) 86px,transparent 176px,
+    transparent calc(100% - 165px),var(--guard) calc(100% - 90px)),var(--veil)
+}
+body:where(:has(#library:not([hidden]) #empty:not([hidden]))) {
+  background:linear-gradient(var(--guard),var(--guard)),var(--veil)
+}
+html[data-embedded][data-mode="dark"] body {color-scheme:dark}
+.glass {
+  background:var(--wash);
+  border:1px solid var(--rim);
+  box-shadow:inset 0 1px 0 var(--glint),0 1px 2px var(--edge),0 5px 16px var(--shadow);
+}
+h1,h2,h3,p,fieldset,legend,ol {margin:0; padding:0; border:0}
+p {color:var(--muted); font-size:12px; line-height:1.6}
+button,input,a {font:inherit; color:inherit}
+button,input {background:none; padding:0; border:0; min-width:0; appearance:none}
+button,a {touch-action:manipulation; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; flex:none; text-decoration:none}
+button {font-weight:550}
+button:disabled {cursor:default; opacity:.45}
+:is(button,a):focus-visible,.choices input:focus-visible + span {
+  outline:2px solid var(--accent); outline-offset:2px
+}
+button:enabled:hover, a:hover {background-color:var(--hover)}
+button.glass:enabled:hover {background-color:var(--tile); border-color:var(--accent)}
+button:enabled:active, a:active {transform:scale(.966)}
+svg {width:18px; height:18px; flex:none; stroke:currentColor; stroke-width:1.85; stroke-linejoin:round; stroke-linecap:round; fill:none}
+.round {border-radius:50%; width:34px; height:34px}
+header,.titlebar,.meta,li,nav,.folder,#filter,legend,.destination label,aside {display:flex;align-items:center}
+header {height:65px; gap:10px; padding:0 2px}
+#library {display:flex;flex-direction:column;flex:1}
+#rows {margin-bottom:auto}
+header img {display:block;flex:none}
+h1 {font-size:15px; line-height:22px; font-weight:650; white-space:nowrap}
+h1 span {font-size:13px; font-weight:500; color:var(--muted)}
+header button {margin-left:auto}
+#close-panel {margin-left:0}
+#preferences svg {width:20px;height:20px}
+#back {border-radius:20px;height:34px;font-size:13px;gap:2px;padding:0 12px 0 7px}
+#back svg {width:16px;height:16px;stroke-width:2.3}
+.titlebar {height:44px; gap:9px; padding:0 2px}
+h2 {font-size:26px; letter-spacing:-.6px; line-height:1.3; font-weight:700}
+#total {font-size:18px; color:var(--muted); font-weight:550; margin-top:5px; letter-spacing:-.35px}
+.transfer {display:flex; align-items:center; margin-left:auto; border-radius:24px; position:relative}
+.transfer::after {content:"";height:14px; width:1px; background:var(--line); position:absolute; left:50%; pointer-events:none}
+.transfer button {color:var(--accent); gap:5px; height:32px; font-size:13px; padding:0 12px; border-radius:22px}
+.transfer svg {width:16px; height:16px; stroke-width:2}
+#filter {height:38px; background-color:var(--field); margin:11px 0 12px; padding:0 12px; color:var(--field-ink); gap:8px; border-radius:22px}
+#filter svg {stroke-width:2.1}
+input:not([type=radio]) {height:100%; flex:1; outline:none; font-size:13px; color:var(--ink)}
+input::placeholder {color:var(--field-ink); opacity:1}
+input[type=search]::-webkit-search-cancel-button {cursor:pointer}
+#filter:focus-within,.folder:focus-within {box-shadow:0 0 0 2px var(--accent)}
+#rows,.sheet {border-radius:22px; overflow:hidden; background-color:var(--tile)}
+li {list-style:none; position:relative; padding:0 13px 0 14px; height:59px; gap:11px}
+li+li::before {content:""; position:absolute; left:60px; right:0; top:0; height:1px; background:var(--line)}
+li:has(.open:hover) {background:var(--hover)}
+.video {
+  flex:none; width:34px; height:34px; border-radius:11px; display:grid; place-items:center;
+  background:linear-gradient(150deg,rgb(100 190 255/.20),rgb(16 144 250/.12));
+  color:var(--accent); box-shadow:inset 0 0 0 1px rgb(64 157 255/.15)
+}
+.video svg {fill:currentColor; stroke:none; width:19px; height:19px}
+.info {min-width:0;flex:1}
+.file,.author {display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.file {font-size:14px; font-weight:600; line-height:20px; letter-spacing:-.12px}
+.meta {margin-top:2px; font-size:12px; line-height:17px; color:var(--muted); gap:9px}
+.meta time {flex:none; white-space:nowrap}
+.meta .author:not([hidden]) + time::before {
+  content:""; display:inline-block; vertical-align:1px; width:1px; height:9px; margin-right:9px; background:var(--line)
+}
+.open {font-size:12px; font-weight:550; gap:2px; height:32px; padding:0 5px; margin-right:-5px; color:var(--accent); border-radius:10px}
+.open svg {width:14px;height:14px;stroke-width:2.2}
+.open:focus-visible {outline-offset:0}
+nav {justify-content:center; height:56px;gap:13px}
+nav button {color:var(--accent)}
+nav .round {width:31px;height:31px}
+nav button svg {width:16px;height:16px;stroke-width:2.5}
+nav button:disabled {color:var(--muted)}
+nav span {font-size:13px; font-weight:550; color:var(--muted); text-align:center; min-width:48px; word-spacing:2px}
+#migrate {height:47px; width:100%; padding:0 13px; gap:9px; font-size:13px; border-radius:17px; background-color:var(--tile)}
+#migrate span {font-size:12.5px; font-weight:450; color:var(--muted); margin-left:auto}
+#migrate svg {color:var(--accent); width:20px; height:20px}
+#migrate .chevron {color:var(--arrow); width:14px; height:14px; stroke-width:2.3}
+#paging[hidden]+#migrate {margin-top:14px}
+/* Empty library and search feedback share the frame motif of the app icon. */
+#empty {display:grid; flex:1; justify-items:center; align-content:center; padding:0 29px 16px; text-align:center}
+.scene {width:104px;height:92px;position:relative;margin:0 auto 15px}
+.scene::before,.frame {position:absolute; width:81px;height:59px; border-radius:16px}
+.scene::before {
+  content:""; top:8px;left:5px; background:linear-gradient(135deg,#6ed5ff,#168af9 60%,#1962c9);
+  box-shadow:inset 0 1px 0 rgb(255 255 255/.62),0 10px 27px rgb(13 134 255/.20);
+  transform:rotate(-15deg)
+}
+.frame {display:grid;place-items:center;top:19px;left:16px;transform:rotate(6deg);color:#fff;
+  backdrop-filter:blur(8px) saturate(142%); background:linear-gradient(130deg,#dbf2ff88,#70b4ff63);
+  border-color:#ffffffa8; box-shadow:inset 0 0 12px #ffffff40,0 5px 18px rgb(12 96 201/.19)}
+.frame svg {width:34px;height:34px;stroke:none;fill:#fff;filter:drop-shadow(0 2px 4px #005cb949)}
+.scene>svg {position:absolute;bottom:1px;right:1px;display:block;
+  width:34px;height:34px;padding:5px;background:#087dee;stroke-width:2.4;color:white;
+  border:2px solid var(--toast);border-radius:50%;box-shadow:0 3px 9px #0057b92e}
+#empty:not([data-search]) .magnifier,#empty[data-search] .badge {display:none}
+#empty h3 {font-size:18px;font-weight:650}
+#empty p {font-size:13px;max-width:252px;margin-top:7px;text-wrap:balance}
+#retry {padding:6px 18px;margin-top:14px;border-radius:20px;color:var(--accent)}
+.version {font-size:12px;color:var(--muted);margin:6px 0 0 auto}
+.sheet {margin:8px 0 12px;padding:0 15px}
+fieldset,.destination {width:100%;min-width:0;padding:10px 0}
+fieldset+fieldset,.destination {border-top:1px solid var(--line)}
+legend,.destination label {font-weight:600;line-height:20px;font-size:14px;gap:8px;margin-bottom:10px}
+legend {float:left;width:100%}
+legend svg,.destination svg {color:var(--accent)}
+.choices {
+  --size:2;display:flex;clear:both;position:relative;background:var(--track);padding:3px;border-radius:12px;
+  box-shadow:inset 0 1px 2px rgb(10 46 84/.04)
+}
+.theme {--size:3}
+.choices::before {
+  content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/var(--size));
+  border-radius:9px;background:var(--handle);box-shadow:0 2px 6px var(--shadow),0 1px 2px var(--edge),inset 0 1px var(--glint)
+}
+.choices:has(label:nth-child(2) input:checked)::before {transform:translateX(100%)}
+.choices:has(label:nth-child(3) input:checked)::before {transform:translateX(200%)}
+.choices label {flex:1;position:relative; cursor:pointer}
+.choices input {position:absolute; inset:0; opacity:0; width:100%; height:100%; margin:0; cursor:pointer}
+.choices span {display:block; text-align:center; font-size:13px; line-height:32px; border-radius:9px; color:var(--muted)}
+.choices input:checked+span {font-weight:600;color:var(--ink)}
+.choices label:hover span {color:var(--accent)}
+.transparency {display:flex;align-items:center;gap:13px;margin-top:10px;font-size:13px}
+.transparency label {font-weight:550}
+.transparency output {text-align:right;width:35px;color:var(--accent);font-weight:600}
+#transparency {
+  height:24px; cursor:pointer; margin:0; min-width:0; border-radius:8px;
+  background:linear-gradient(to right,#0984f9 var(--filled),var(--line) var(--filled)) center / 100% 5px no-repeat
+}
+#transparency::-webkit-slider-thumb {
+  appearance:none; background:#fff; width:19px; height:19px; border-radius:50%;
+  box-shadow:0 1px 4px rgb(0 0 0/.27),0 0 0 1px rgb(0 0 0/.08)
+}
+#transparency:focus-visible {outline:2px solid var(--accent);outline-offset:1px}
+.folder {height:39px; padding:0 12px; gap:7px; border-radius:12px; background:var(--track)}
+.folder span {color:var(--muted); font-size:13px}
+#folder-help {margin-top:7px}
+#save {width:100%; min-height:43px; color:white; border-radius:22px; font-weight:600; font-size:15px;
+  background:linear-gradient(175deg, #128af3,#006ed4);
+  box-shadow:inset 0 1px 1px rgb(255 255 255/.45),0 5px 16px rgb(7 110 208/.2)}
+#save:hover {filter:brightness(1.07)}
+aside {align-items:flex-start;gap:8px;color:var(--muted);padding:11px 7px 4px}
+aside svg {width:16px;height:16px;margin-top:1px}
+aside h3 {font-size:12px;font-weight:600;line-height:18px}
+aside p {margin-top:2px;line-height:1.5}
+#status {position:fixed;top:10px;left:12px;right:105px;min-height:45px;padding:7px 8px 7px 14px;z-index:2;
+  display:flex;align-items:center;gap:9px;border-radius:20px;font-size:13px;line-height:1.45;
+  background-color:var(--toast);pointer-events:none;overflow-wrap:anywhere}
+#status>svg {width:20px;height:20px;color:var(--accent)}
+body:has(#settings:not([hidden])) #status {right:135px}
+#status.error>svg {color:var(--alert)}
+#status.error .ok,#status:not(.error) .alert {display:none}
+#status.progress .ok {display:none}
+#status.progress circle {stroke-dasharray:43 18}
+#dismiss {margin-left:auto;width:28px;height:28px;border-radius:50%;color:var(--muted);pointer-events:auto}
+#dismiss svg {width:15px;height:15px}
+@media (prefers-reduced-motion:no-preference) {
+  main:not([hidden]) {animation:arrive .28s var(--ease)}
+  #status:not([hidden]) {animation:pop .32s cubic-bezier(.16,1.21,.3,1)}
+  #status.progress>svg {animation:spin .9s linear infinite}
+  button,a,li,.choices span {transition:color .18s,background-color .16s,transform .2s var(--ease),opacity .16s,border-color .2s}
+  .choices::before {transition:transform .3s cubic-bezier(.22,1.14,.33,1)}
+  @keyframes arrive {from{transform:translateY(5px)}}
+  @keyframes pop {from{transform:translateY(-18px) scale(.97);opacity:0}}
+  @keyframes spin {to{transform:rotate(1turn)}}
+}
+@media (max-width:390px) {
+  body {padding-inline:11px}
+  header {gap:6px}
+  h1 span {display:none}
+  .titlebar {gap:6px}
+  h2 {font-size:22px}
+  #total {font-size:14px; margin-top:3px}
+  .transfer button {padding:0 9px}
+  li {gap:7px;padding-inline:10px}
+  li+li::before {left:51px}
+  .meta {gap:5px; font-size:11px}
+  .meta .author:not([hidden]) + time::before {margin-right:5px}
+}
+@media (max-width:328px) {
+  header img,.video,.transfer svg,#migrate span,.version {display:none}
+  li+li::before {left:10px}
+  #migrate .chevron {margin-left:auto}
+  .choices span {font-size:12px}
+  #total {max-width:46px;overflow-wrap:anywhere}
+}
+@media (prefers-reduced-transparency:reduce) {
+  body {background:var(--paper)}
+  .transparency {display:none}
+  .glass,#rows,.sheet,#filter,#migrate {background:var(--toast);backdrop-filter:none}
+  .frame {background:#50a7f8}
+}
+@media (forced-colors:active) {
+  body {background:Canvas}
+  .transparency {display:none}
+  .glass,.choices,.folder {background:Canvas;border:1px solid ButtonText;backdrop-filter:none}
+  .choices::before {display:none}
+  .choices input:checked+span {outline:2px solid Highlight}
+  .video svg {fill:CanvasText}
+  #save {border:1px solid ButtonText}
+}

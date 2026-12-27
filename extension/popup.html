@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>X 网页视频下载器 · Framekeep</title>
+  <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="glass.css">
+  <script defer src="media.js"></script>
+  <script defer src="popup.js"></script>
+</head>
+<body hidden>
+  <header>
+    <img src="icons/48.png" width="32" height="32" alt="">
+    <h1>X 网页视频下载器 <span lang="en">· Framekeep</span></h1>
+    <button id="preferences" class="glass round" aria-label="设置" title="设置" aria-controls="settings" disabled>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9.5 4.1 10.2 2h3.6l.7 2.1 1.7.8 2-.9 2.5 2.6-.9 2 .8 1.8 2.1.7v3.6l-2.1.7-.8 1.7.9 2-2.5 2.5-2-.9-1.7.8-.7 2.1h-3.6l-.7-2.1-1.7-.8-2 .9-2.5-2.5.9-2-.8-1.7-2.1-.7v-3.6l2.1-.7.8-1.8-.9-2L5.8 4l2 .9Z" transform="translate(1 .5) scale(.91)"/><circle cx="12" cy="12.2" r="3.5"/></svg>
+    </button>
+    <button id="back" class="glass" aria-label="返回下载记录" title="返回下载记录" hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>返回
+    </button>
+    <button id="close-panel" class="glass round" aria-label="关闭面板" title="关闭面板 (Esc)" hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </header>
+  <div id="status" class="glass" role="status" aria-live="polite" hidden>
+    <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path class="ok" d="m7.7 12.3 2.9 2.9 5.8-6.3"/><path class="alert" d="M12 7v6m0 3.5v.1"/></svg>
+    <span id="message"></span>
+    <button id="dismiss" aria-label="关闭提示"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </div>
+  <main id="welcome" hidden>
+    <h2>启用 Framekeep</h2>
+    <p>只保存你拥有或已获授权、且平台允许下载的视频。请尊重作者和其他人的隐私。</p>
+    <div class="glass purpose">
+      <h3>在 X 页面识别视频</h3>
+      <p>启用后自动在本机分析已加载的帖子、播放器及相关网页响应，包括时间线、点赞和书签，以显示下载按钮、画质和下载标记。</p>
+      <h3>下载时连接 X</h3>
+      <p>点击后，浏览器从 X 的媒体服务下载 MP4。缺少地址时会用帖子编号查询 X 嵌入服务，也可能在后台打开原帖，产生浏览记录。</p>
+      <h3>在本机管理记录</h3>
+      <p>本机加密保存媒体和帖子编号、作者、文件名、时间及下载设置。点图标时会查看当前标签页地址以显示面板。开发者不接收这些数据。</p>
+    </div>
+    <p>你可以在设置中停用识别或清空记录。<a href="https://github.com/YUEYANNE/Framekeep/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">隐私政策 ↗</a></p>
+    <div class="consent-actions">
+      <button class="glass" id="later">暂不启用</button>
+      <button class="primary" id="enable">同意并启用</button>
+    </div>
+  </main>
+  <main id="library" hidden>
+    <div class="titlebar">
+      <h2>下载记录</h2>
+      <span id="total" aria-label="记录数"></span>
+      <div class="transfer glass">
+        <button id="restore" disabled title="将 Framekeep 的 JSON 备份合并到现有记录">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v3.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V15"/></svg>导入
+        </button>
+        <input hidden type="file" id="json-file" accept=".json,application/json">
+        <button id="backup" disabled title="导出 Framekeep 的 JSON 备份，仅包含记录">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M4 11v7.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V11"/></svg>导出
+        </button>
+      </div>
+    </div>
+    <label id="filter" class="glass" hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5.25 5.25"/></svg>
+      <input id="query" type="search" autocomplete="off" spellcheck="false" placeholder="搜索作者、文件名或帖子编号" aria-label="搜索作者、文件名或帖子编号">
+    </label>
+    <div id="empty">
+      <div class="scene" aria-hidden="true">
+        <div class="frame glass">
+          <svg viewBox="0 0 36 36"><path d="M11 8c0-2 2-3 4-2l16 10q2.5 2 0 4L15 30c-2 1-4 0-4-2Z"/></svg>
+        </div>
+        <svg class="badge" viewBox="0 0 24 24"><path d="M12 4v15m-6-6 6 6 6-6"/></svg>
+        <svg class="magnifier" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+      </div>
+      <h3 id="empty-title">正在读取本地记录…</h3>
+      <p id="empty-help"></p>
+      <button id="retry" class="glass" hidden>重试</button>
+    </div>
+    <ol id="rows" class="glass" aria-label="已下载的视频，按完成时间倒序"></ol>
+    <nav id="paging" hidden aria-label="下载记录分页">
+      <button id="previous" class="glass round" aria-label="上一页">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></svg>
+      </button>
+      <span id="page" aria-live="polite"></span>
+      <button id="next" class="glass round" aria-label="下一页">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></svg>
+      </button>
+    </nav>
+    <button id="migrate" class="glass" title="从浏览器下载列表匹配 X Video Saver 已完成的记录。不会移动文件。" disabled>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3.5 10a9 9 0 1 1 2 8M3.5 4v6H9M12 7v5l3 2"/></svg>
+      导入旧插件记录
+      <span lang="en">X Video Saver</span>
+      <svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
+    </button>
+  </main>
+  <main id="settings" hidden>
+    <div class="titlebar"><h2>设置</h2><span class="version" lang="en" id="version">Framekeep</span></div>
+    <form id="prefs">
+      <div class="sheet glass">
+        <fieldset>
+          <legend><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4a8.5 8.5 0 0 0 0 16M15 4a8.5 8.5 0 0 1 0 16M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/></svg>弹窗外观</legend>
+          <div class="choices theme">
+            <label><input type="radio" name="appearance" value="auto" checked><span>跟随系统</span></label>
+            <label><input type="radio" name="appearance" value="light"><span>浅色</span></label>
+            <label><input type="radio" name="appearance" value="dark"><span>深色</span></label>
+          </div>
+          <div class="transparency">
+            <label for="transparency">网页面板透明度</label>
+            <input id="transparency" type="range" min="25" max="75" step="5" value="60">
+            <output for="transparency" id="percent">60%</output>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="4"/><path d="m10 9 5 3-5 3Z" fill="currentColor"/></svg>点击下载按钮时</legend>
+          <div class="choices">
+            <label><input type="radio" name="quality" value="best" checked><span>直接保存最高码率</span></label>
+            <label><input type="radio" name="quality" value="ask"><span>每次选择画质</span></label>
+          </div>
+        </fieldset>
+        <div class="destination">
+          <label for="folder"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6a2 2 0 0 1 2-2h5l2.5 3H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"/></svg>保存位置</label>
+          <div class="folder">
+            <span>下载目录 /</span>
+            <input id="folder" type="text" maxlength="120" spellcheck="false" autocomplete="off" placeholder="直接保存" aria-describedby="folder-help">
+          </div>
+          <p id="folder-help">用 / 分隔子文件夹。留空则保存到浏览器下载目录。</p>
+        </div>
+      </div>
+      <button id="save" type="submit">保存设置</button>
+    </form>
+    <aside id="privacy-links">
+      <a href="https://github.com/YUEYANNE/Framekeep/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">隐私政策 ↗</a>
+      <button id="stop">停用识别</button>
+      <button id="clear">清空记录</button>
+    </aside>
+    <p class="source"><a href="https://github.com/YUEYANNE/Framekeep" target="_blank" rel="noopener noreferrer">Framekeep 源码 · GPL-3.0 ↗</a></p>
+  </main>
+  <dialog id="confirm" aria-labelledby="decision" aria-describedby="details">
+    <h3 id="decision"></h3><p id="details"></p>
+    <form method="dialog" class="consent-actions">
+      <button value="cancel" class="glass" autofocus>取消</button>
+      <button value="ok" class="primary" id="proceed"></button>
+    </form>
+  </dialog>
+  <template id="record">
+    <li>
+      <span class="video" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.75 5.55c0-1.6 1.62-2.49 3-1.68l10.1 6.46c1.29.83 1.29 2.51 0 3.34l-10.1 6.46c-1.38.81-3-.08-3-1.68Z"/></svg></span>
+      <div class="info">
+        <bdi class="file"></bdi>
+        <div class="meta"><bdi class="author"></bdi><time></time></div>
+      </div>
+      <a class="open" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">
+        原帖<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 18.5 5.5M6 5h13v13"/></svg>
+      </a>
+    </li>
+  </template>
+</body>
+</html>
